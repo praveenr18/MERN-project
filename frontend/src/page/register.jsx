@@ -41,7 +41,6 @@ function Register() {
                     Registration Form
                 </h1>
                 <form onSubmit={handleSubmit(onSubmit1)}>
-
                     <label className="block mb-2">Name</label>
                     <input
                         className="w-full border p-5 rounded mb-3"
