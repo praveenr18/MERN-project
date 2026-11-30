@@ -30,10 +30,7 @@ function Register() {
                         Name
                     </label>
                     <input
-                        className="w-full border p-5 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="Enter your name"
-                        type="text"
-                        {...register("name")}
+                        className="w-full border p-5 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-blue-500"placeholder="Enter your name" type="text" {...register("name")}
                     />
                     <p className="text-red-500 text-sm mb-3">
                         {errors.name?.message}
@@ -42,10 +39,7 @@ function Register() {
                         Email
                     </label>
                     <input
-                        className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="Enter your email"
-                        type="email"
-                        {...register("email")}
+                        className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your email"type="email" {...register("email")}
                     />
                     <p className="text-red-800 text-sm mb-3">
                         {errors.email?.message}
@@ -54,10 +48,7 @@ function Register() {
                         Password
                     </label>
                     <input
-                        className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="Enter password"
-                        type="password"
-                        {...register("password")}
+                        className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter password" type="password" {...register("password")}
                     />
                     <p className="text-red-800 text-sm mb-3">
                         {errors.password?.message}
@@ -66,10 +57,7 @@ function Register() {
                         Age
                     </label>
                     <input
-                        className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="Enter your age"
-                        type="number"
-                        {...register("age")}
+                        className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your age" type="number"  {...register("age")}
                     />
                     <p className="text-red-800 text-sm mb-3">
                         {errors.age?.message}
@@ -85,5 +73,4 @@ function Register() {
         </div>
     );
 }
-
 export default Register;
