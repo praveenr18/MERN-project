@@ -91,4 +91,21 @@ const loginuser = async (req, res) => {
     });
 }
 }
-module.exports = { registerUser, loginuser };
+const getusers = async (req, res) => {
+    try {
+        const users = await User.find().select("-password");
+
+        res.status(200).json({
+            success: true,
+            message: "data fetched",
+            data: users
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "data missing"
+        });
+    }
+}
+module.exports = { registerUser, loginuser,getusers };
