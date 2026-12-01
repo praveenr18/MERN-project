@@ -1,11 +1,10 @@
-
+import API from "../components/api";
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 function Login() {
     const navigate = useNavigate();
-    const location = useLocation();
     const [logindata, setFormdata] = useState({
-        username: "",
+        email: "",
         password: ""
     })
     function handleChange(e) {
@@ -14,22 +13,22 @@ function Login() {
             [e.target.name]: e.target.value
         })
     }
-    const handlesubmit = (event) => {
-        event.preventDefault()
-        const registerdata = location.state
-        console.log("Login data", logindata)
-        console.log("Register data", registerdata)
-        if (
-            registerdata &&
-            logindata.username === registerdata.name &&
-            logindata.password === registerdata.password
-        ) {
-            alert("Login successfully")
-            navigate("/dashboard", {
-                state: logindata
-            })
-        } else {
-            alert("Invalid Credentials")
+    const handlesubmit = async (event) => {
+        event.preventDefault();
+        try {
+            const response = await API.post("/api/users/login", logindata);
+
+            if (response.data.success === true) {
+                alert("Login Success");
+
+                navigate("/dashboard", {
+                    state: response.data.user
+                });
+            }
+        }
+        catch (error) {
+            alert(error.response?.data?.message || "Login Failed");
+            console.log(error);
         }
     }
     return (
@@ -39,8 +38,8 @@ function Login() {
                     Login Form
                 </h1>
                 <form onSubmit={handlesubmit}>
-                    <label className="block mb-2"> Username :</label>
-                    <input className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter username" type="text" name="username" onChange={handleChange} required />
+                    <label className="block mb-2"> Email :</label>
+                    <input className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter email" type="email" name="email" onChange={handleChange} required />
                     <br />
                     <label className="block mb-2"> Password </label>
                     <input  className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500"  placeholder="Enter password" type="password" name="password" onChange={handleChange}  required />

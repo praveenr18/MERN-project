@@ -1,39 +1,30 @@
-
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { registerschema } from "../components/FormSchema/registerschema";
+import { registerschema } from "../components/formschema/registerschema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import API from "../components/api";
 function Register() {
     const navigate = useNavigate();
-    const {
-        register,
-        handleSubmit,
-        formState: { errors }
-    } = useForm({
+    const { register, handleSubmit, formState: { errors } } = useForm({
         resolver: zodResolver(registerschema)
     });
-    async function onSubmit1(data) {
+    const onSubmit1 = async (data) => {
         console.log(data);
-        try {
-            const response = await API.post(
-                "/api/users/register",
-                data
-            );
+        try { 
+            const response = await API.post("/api/users/register", data);
+            console.log("Backend response:", response.data);
             if (response.data.success === true) {
-                alert("Register successful");
-                navigate("/", {
-                    state: data
-                });
+                alert("Register success");
+                navigate("/");
+            }else{
+                console.log(response.data)
             }
-        } catch (error) {
-            console.log(error);
-            alert(
-                error.response?.data?.message ||
-                "Registration failed"
-            );
         }
-    }
+        catch (error) {
+            console.log(error);
+            alert(error.response?.data?.message || "Registration failed");
+        }
+    };
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-900">
             <div className="bg-white p-7 shadow-lg w-99">
