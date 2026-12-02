@@ -5,4 +5,5 @@ const connectDB = async ()=> {
     console.log("MongoDb connected")
 }
 
+
 module.exports = connectDB;
