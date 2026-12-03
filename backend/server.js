@@ -9,6 +9,7 @@ connectDB()
 
 const userRoutes = require("./routes/userRoutes")
 const authRoutes = require("./routes/authRoutes")
+const errorhandlingmiddleware = require("./middleware/errrorhandlingmiddleware")
 
 const app = express()
 
@@ -17,6 +18,7 @@ app.use(express.json())
 
 app.use("/api/users", userRoutes);
 app.use("/api/users", authRoutes);
+app.use(errorhandlingmiddleware)
 
 app.listen(5001,()=>{
     console.log("Server is running on port 5001")
