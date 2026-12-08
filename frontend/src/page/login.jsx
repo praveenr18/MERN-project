@@ -50,7 +50,7 @@ function Login() {
         <div className="min-h-screen flex items-center justify-center bg-gray-900">
             <div className="bg-white p-7 shadow-lg w-99">
                 <h1 className="text-3xl font-bold text-center mb-6 text-green-600">
-                    Login Form
+                    Login Form.
                 </h1>
                 <form onSubmit={handlesubmit}>
                     <label className="block mb-2"> Email :</label>
