@@ -14,6 +14,7 @@ const errorhandlingmiddleware = require("./middleware/errrorhandlingmiddleware")
 const app = express()
 const allowedorigin = [
     " http://localhost:5173 " ,
+    "https://mern-project-beta-five.vercel.app"
 
 ]
 const corsOptions = {
