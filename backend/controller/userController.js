@@ -18,7 +18,7 @@ const getusers = async(req,res)=>{
 catch(error){
     res.status(500).json({
         success:false,
-        message:"data missing"
+        message:"data is missing"
     });
 }
 }

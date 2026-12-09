@@ -56,7 +56,7 @@ function Login() {
                     <label className="block mb-2"> Email :</label>
                     <input className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter the email" type="email" name="email" onChange={handleChange} required />
                     <br />
-                    <label className="block mb-2"> Password </label>
+                    <label className="block mb-2"> Password : </label>
                     <input  className="w-full border p-2 rounded mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500"  placeholder="Enter the password" type="password" name="password" onChange={handleChange}  required />
                     <br /><br />
                     <button type="submit"  className="w-full bg-green-400 text-white p-2 rounded-lg hover:bg-red-700 transition" >  Login  </button>
