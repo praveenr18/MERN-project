@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Team = require("../models/team");
 const User = require("../models/user");
 const TeamInvitation = require("../models/teamInvitation");
+const Project = require("../models/project");
 
 // 1. CREATE TEAM
 const createTeam = async (req, res) => {
@@ -42,7 +43,7 @@ const createTeam = async (req, res) => {
 };
 
 
-// 2. GET ALL TEAMS
+// 2. GET ALL TEAMS WITH ASSIGNED PROJECTS
 const getAllTeams = async (req, res) => {
     try {
         const teams = await Team.find({
@@ -55,10 +56,27 @@ const getAllTeams = async (req, res) => {
         .populate("members", "name email")
         .sort({ createdAt: -1 });
 
+        // Get projects assigned to each team
+        const teamsWithProjects = await Promise.all(
+            teams.map(async (team) => {
+
+                const projects = await Project.find({
+                    team: team._id
+                })
+                .populate("createdBy", "name email")
+                .sort({ createdAt: -1 });
+
+                return {
+                    ...team.toObject(),
+                    projects
+                };
+            })
+        );
+
         return res.status(200).json({
             success: true,
             message: "Teams fetched successfully",
-            data: teams
+            data: teamsWithProjects
         });
 
     } catch (error) {
@@ -70,7 +88,7 @@ const getAllTeams = async (req, res) => {
 };
 
 
-// 3. GET SINGLE TEAM DETAILS
+// 3. GET SINGLE TEAM DETAILS WITH ASSIGNED PROJECTS
 const getTeamById = async (req, res) => {
     try {
         const teamId = req.params.id;
@@ -94,7 +112,8 @@ const getTeamById = async (req, res) => {
         }
 
         const isMember = team.members.some(
-            member => member._id.toString() === req.user.id.toString()
+            member =>
+                member._id.toString() === req.user.id.toString()
         );
 
         if (!isMember) {
@@ -104,10 +123,20 @@ const getTeamById = async (req, res) => {
             });
         }
 
+        // Get projects assigned to this team
+        const projects = await Project.find({
+            team: teamId
+        })
+        .populate("createdBy", "name email")
+        .sort({ createdAt: -1 });
+
         return res.status(200).json({
             success: true,
             message: "Team details fetched successfully",
-            data: team
+            data: {
+                ...team.toObject(),
+                projects
+            }
         });
 
     } catch (error) {
@@ -146,8 +175,10 @@ const addTeamMember = async (req, res) => {
         const { userId } = req.body;
         const teamId = req.params.id;
 
-        if (!mongoose.Types.ObjectId.isValid(teamId) ||
-            !mongoose.Types.ObjectId.isValid(userId)) {
+        if (
+            !mongoose.Types.ObjectId.isValid(teamId) ||
+            !mongoose.Types.ObjectId.isValid(userId)
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid team ID or user ID"
@@ -217,8 +248,10 @@ const removeTeamMember = async (req, res) => {
     try {
         const { id, userId } = req.params;
 
-        if (!mongoose.Types.ObjectId.isValid(id) ||
-            !mongoose.Types.ObjectId.isValid(userId)) {
+        if (
+            !mongoose.Types.ObjectId.isValid(id) ||
+            !mongoose.Types.ObjectId.isValid(userId)
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid team ID or user ID"
@@ -327,14 +360,17 @@ const deleteTeam = async (req, res) => {
     }
 };
 
-// SEND TEAM INVITATION
+
+// 8. SEND TEAM INVITATION
 const sendTeamInvitation = async (req, res) => {
     try {
         const { userId } = req.body;
         const teamId = req.params.id;
 
-        if (!mongoose.Types.ObjectId.isValid(teamId) ||
-            !mongoose.Types.ObjectId.isValid(userId)) {
+        if (
+            !mongoose.Types.ObjectId.isValid(teamId) ||
+            !mongoose.Types.ObjectId.isValid(userId)
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid team ID or user ID"
@@ -428,7 +464,7 @@ const sendTeamInvitation = async (req, res) => {
 };
 
 
-// GET RECEIVED INVITATIONS
+// 9. GET RECEIVED INVITATIONS
 const getReceivedInvitations = async (req, res) => {
     try {
         const invitations = await TeamInvitation.find({
@@ -454,7 +490,7 @@ const getReceivedInvitations = async (req, res) => {
 };
 
 
-// ACCEPT TEAM INVITATION
+// 10. ACCEPT TEAM INVITATION
 const acceptTeamInvitation = async (req, res) => {
     try {
         const invitationId = req.params.id;
@@ -523,7 +559,7 @@ const acceptTeamInvitation = async (req, res) => {
 };
 
 
-// REJECT TEAM INVITATION
+// 11. REJECT TEAM INVITATION
 const rejectTeamInvitation = async (req, res) => {
     try {
         const invitationId = req.params.id;
@@ -576,7 +612,7 @@ const rejectTeamInvitation = async (req, res) => {
 };
 
 
-
+// EXPORT ALL FUNCTIONS
 module.exports = {
     createTeam,
     getAllTeams,

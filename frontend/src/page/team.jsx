@@ -13,7 +13,14 @@ const getLoggedInUserId = () => {
             atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
         );
 
-        return payload.id || payload._id || payload.userId || null;
+        return (
+            payload.id ||
+            payload._id ||
+            payload.userId ||
+            payload.user?.id ||
+            payload.user?._id ||
+            null
+        );
     } catch {
         return null;
     }
@@ -60,7 +67,38 @@ const Team = () => {
         setError(isError);
     };
 
-    // GET ALL TEAMS
+    // FORMAT DATE
+    const formatDate = (date) => {
+        if (!date) return "Not specified";
+
+        return new Date(date).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+    };
+
+    // PROJECT STATUS COLORS
+    const getProjectStatusStyle = (status) => {
+        switch (status) {
+            case "Completed":
+                return "bg-green-100 text-green-700";
+
+            case "In Progress":
+                return "bg-blue-100 text-blue-700";
+
+            case "On Hold":
+                return "bg-orange-100 text-orange-700";
+
+            case "Planning":
+                return "bg-purple-100 text-purple-700";
+
+            default:
+                return "bg-gray-100 text-gray-700";
+        }
+    };
+
+    // GET ALL TEAMS WITH PROJECTS
     const fetchTeams = async () => {
         try {
             setLoading(true);
@@ -303,6 +341,35 @@ const Team = () => {
         )
     );
 
+    // PROJECT DISPLAY COMPONENT
+    const ProjectCard = ({ project }) => (
+        <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+            <div className="flex flex-col sm:flex-row justify-between gap-2">
+                <h4 className="font-semibold text-gray-800">
+                    {project.projectName}
+                </h4>
+
+                <span className={`text-xs px-3 py-1 rounded-full font-medium w-fit ${getProjectStatusStyle(project.status)}`}>
+                    {project.status || "Planning"}
+                </span>
+            </div>
+
+            <p className="text-sm text-gray-600 mt-2">
+                {project.description || "No description available"}
+            </p>
+
+            <div className="flex flex-wrap justify-between gap-2 mt-3 text-xs text-gray-500">
+                <span>
+                    Deadline: {formatDate(project.deadline)}
+                </span>
+
+                <span>
+                    Created by: {project.createdBy?.name || "Unknown"}
+                </span>
+            </div>
+        </div>
+    );
+
     return (
         <div className="min-h-screen bg-gray-100 p-4 md:p-8">
             <div className="max-w-7xl mx-auto">
@@ -313,8 +380,9 @@ const Team = () => {
                         <h1 className="text-3xl font-bold text-gray-800">
                             Team Management
                         </h1>
+
                         <p className="text-gray-500 mt-2">
-                            Manage your teams, invitations and members.
+                            Manage your teams, projects, invitations and members.
                         </p>
                     </div>
 
@@ -335,6 +403,7 @@ const Team = () => {
                     }`}>
                         <div className="flex justify-between">
                             <span>{message}</span>
+
                             <button onClick={() => setMessage("")}>
                                 ×
                             </button>
@@ -343,9 +412,11 @@ const Team = () => {
                 )}
 
                 {/* SUMMARY */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-5 mb-8">
+
                     <div className="bg-white p-6 rounded-xl shadow-sm">
                         <p className="text-gray-500">My Teams</p>
+
                         <h2 className="text-3xl font-bold text-blue-600 mt-2">
                             {teams.length}
                         </h2>
@@ -353,6 +424,7 @@ const Team = () => {
 
                     <div className="bg-white p-6 rounded-xl shadow-sm">
                         <p className="text-gray-500">Registered Users</p>
+
                         <h2 className="text-3xl font-bold text-purple-600 mt-2">
                             {users.length}
                         </h2>
@@ -360,10 +432,24 @@ const Team = () => {
 
                     <div className="bg-white p-6 rounded-xl shadow-sm">
                         <p className="text-gray-500">Pending Invitations</p>
+
                         <h2 className="text-3xl font-bold text-orange-600 mt-2">
                             {invitations.length}
                         </h2>
                     </div>
+
+                    <div className="bg-white p-6 rounded-xl shadow-sm">
+                        <p className="text-gray-500">Assigned Projects</p>
+
+                        <h2 className="text-3xl font-bold text-green-600 mt-2">
+                            {teams.reduce(
+                                (total, team) =>
+                                    total + (team.projects?.length || 0),
+                                0
+                            )}
+                        </h2>
+                    </div>
+
                 </div>
 
                 {/* RECEIVED INVITATIONS */}
@@ -454,6 +540,7 @@ const Team = () => {
                         <h3 className="text-xl font-semibold text-gray-700">
                             No Teams Found
                         </h3>
+
                         <p className="text-gray-500 mt-2">
                             Create a team or accept an invitation to join one.
                         </p>
@@ -482,8 +569,19 @@ const Team = () => {
                                         <p className="text-sm text-gray-500">
                                             Accepted Members
                                         </p>
+
                                         <p className="font-bold text-gray-800">
                                             {team.members?.length || 0}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-sm text-gray-500">
+                                            Projects
+                                        </p>
+
+                                        <p className="font-bold text-green-600">
+                                            {team.projects?.length || 0}
                                         </p>
                                     </div>
 
@@ -493,6 +591,54 @@ const Team = () => {
                                     >
                                         View Details
                                     </button>
+                                </div>
+
+                                {/* ASSIGNED PROJECTS */}
+                                <div className="mt-5 border-t pt-4">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <h4 className="font-bold text-gray-800">
+                                            Assigned Projects
+                                        </h4>
+
+                                        <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                                            {team.projects?.length || 0} Projects
+                                        </span>
+                                    </div>
+
+                                    {team.projects?.length > 0 ? (
+                                        <div className="space-y-3">
+                                            {team.projects.slice(0, 2).map(project => (
+                                                <div
+                                                    key={project._id}
+                                                    className="bg-gray-50 border rounded-lg p-3"
+                                                >
+                                                    <div className="flex justify-between items-start gap-2">
+                                                        <p className="font-semibold text-gray-800 text-sm">
+                                                            {project.projectName}
+                                                        </p>
+
+                                                        <span className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${getProjectStatusStyle(project.status)}`}>
+                                                            {project.status || "Planning"}
+                                                        </span>
+                                                    </div>
+
+                                                    <p className="text-xs text-gray-500 mt-2">
+                                                        Deadline: {formatDate(project.deadline)}
+                                                    </p>
+                                                </div>
+                                            ))}
+
+                                            {team.projects.length > 2 && (
+                                                <p className="text-sm text-blue-600 text-center">
+                                                    + {team.projects.length - 2} more projects
+                                                </p>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <p className="text-sm text-gray-400 text-center py-3">
+                                            No projects assigned to this team yet.
+                                        </p>
+                                    )}
                                 </div>
 
                                 {isTeamOwner(team) && (
@@ -567,13 +713,14 @@ const Team = () => {
             {/* TEAM DETAILS MODAL */}
             {showTeamDetails && selectedTeam && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white rounded-xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
 
                         <div className="flex justify-between items-start mb-5">
                             <div>
                                 <h2 className="text-2xl font-bold text-gray-800">
                                     {selectedTeam.teamName}
                                 </h2>
+
                                 <p className="text-gray-500 mt-1">
                                     {selectedTeam.description}
                                 </p>
@@ -592,12 +739,44 @@ const Team = () => {
                             <p className="text-sm text-blue-600 font-semibold">
                                 TEAM LEADER
                             </p>
+
                             <p className="font-bold text-gray-800 mt-1">
                                 {selectedTeam.createdBy?.name}
                             </p>
+
                             <p className="text-sm text-gray-500">
                                 {selectedTeam.createdBy?.email}
                             </p>
+                        </div>
+
+                        {/* ASSIGNED PROJECTS */}
+                        <div className="mb-8">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-lg">
+                                    Assigned Projects
+                                </h3>
+
+                                <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">
+                                    {selectedTeam.projects?.length || 0} Projects
+                                </span>
+                            </div>
+
+                            {selectedTeam.projects?.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {selectedTeam.projects.map(project => (
+                                        <ProjectCard
+                                            key={project._id}
+                                            project={project}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="bg-gray-50 border rounded-lg p-6 text-center">
+                                    <p className="text-gray-500">
+                                        No projects have been assigned to this team yet.
+                                    </p>
+                                </div>
+                            )}
                         </div>
 
                         {/* INVITE USERS - OWNER ONLY */}
@@ -666,6 +845,7 @@ const Team = () => {
                                             <p className="font-semibold text-gray-800">
                                                 {member.name}
                                             </p>
+
                                             <p className="text-sm text-gray-500 break-all">
                                                 {member.email}
                                             </p>
@@ -689,9 +869,11 @@ const Team = () => {
                                 ))}
                             </div>
                         </div>
+
                     </div>
                 </div>
             )}
+
         </div>
     );
 };
